@@ -59,17 +59,17 @@
             box-sizing: border-box;
         }
         html {
-            font-size: 17px;
+            font-size: 16px;
         }
         html.large-font {
-            font-size: 20px;
+            font-size: 18.5px;
         }
         body {
             font-family: 'Noto Sans KR', sans-serif;
             background-color: #faf8f5;
             color: #1f2937;
             font-size: 1rem;
-            line-height: 1.65;
+            line-height: 1.6;
             word-break: keep-all;
             margin: 0;
             padding: 0;
@@ -108,6 +108,13 @@
         /* 하단 고정바 여백 확보 */
         @media (max-width: 767px) {
             body { padding-bottom: 5.5rem; }
+        }
+        /* 큰 글씨 모드에서도 절대 옆으로 튀어나가지 않게 처리 */
+        html.large-font .max-w-6xl,
+        html.large-font .max-w-5xl,
+        html.large-font .max-w-4xl {
+            width: 100% !important;
+            max-width: 100% !important;
         }
     </style>
 </head>
@@ -836,11 +843,11 @@
     </footer>
 
     <!-- 모바일 하단 고정 퀵 액션 바 -->
-    <div class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white border-t border-gold-300 shadow-[0_-4px_20px_rgba(0,0,0,0.12)] px-3 py-2.5 grid grid-cols-2 gap-2.5">
-        <a href="tel:010-4320-3390" class="flex items-center justify-center gap-1.5 bg-navy-900 text-white font-bold py-3 rounded-xl text-sm shadow">
+    <div class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white/95 backdrop-blur-md border-t border-gold-300 shadow-[0_-4px_20px_rgba(0,0,0,0.12)] px-2.5 py-2 grid grid-cols-2 gap-2">
+        <a href="tel:010-4320-3390" class="flex items-center justify-center gap-1 bg-navy-900 active:bg-navy-800 text-white font-bold py-2.5 px-2 rounded-xl text-xs sm:text-sm shadow whitespace-nowrap">
             <span>📞 24시 긴급전화</span>
         </a>
-        <a href="#calculator" class="flex items-center justify-center gap-1.5 bg-gold-500 text-navy-950 font-bold py-3 rounded-xl text-sm shadow">
+        <a href="#calculator" class="flex items-center justify-center gap-1 bg-gold-500 active:bg-gold-600 text-navy-950 font-bold py-2.5 px-2 rounded-xl text-xs sm:text-sm shadow whitespace-nowrap">
             <span>🧮 투명 견적내기</span>
         </a>
     </div>
