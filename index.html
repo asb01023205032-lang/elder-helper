@@ -1399,7 +1399,8 @@
               return;
             }
 
-            const allContacts = [...getCustomContacts(), ...defaultContacts];
+            const presetSaved = Object.values(getPresetMap()).filter((x) => x && x.tel);
+            const allContacts = [...presetSaved, ...getCustomContacts(), ...defaultContacts];
             const found = allContacts.find((c) => {
               const clean = c.name.replace(/\s+/g, '').replace(/[()]/g, '');
               return transcript.includes(clean) || clean.split(/님|관/).some((part) => part.length >= 2 && transcript.includes(part));
@@ -1763,10 +1764,65 @@
       });
 
       // Call contacts
+      const presetSlots = [
+        { id: 'slot_mother', name: '어머니', hint: '눌러서 주소록에서 번호 찾기' },
+        { id: 'slot_guardian', name: '보호자 (아들·딸)', hint: '눌러서 주소록에서 번호 찾기' },
+        { id: 'slot_clinic', name: '단골 병원·약국', hint: '눌러서 주소록에서 번호 찾기' }
+      ];
+
       const defaultContacts = [
         { id: 'c1', name: '보건복지상담센터 (노인돌봄·긴급지원)', phone: '129', tel: '129', emergency: false },
         { id: 'c2', name: '응급 구조 119', phone: '위급할 때 바로 누르세요', tel: '119', emergency: true }
       ];
+
+      function getPresetMap() {
+        try {
+          return JSON.parse(localStorage.getItem('preset_contacts_map') || '{}');
+        } catch (_) {
+          return {};
+        }
+      }
+
+      async function pickContactForSlot(slot) {
+        const msgEl = document.getElementById('contactPickMsg');
+        msgEl.style.display = 'none';
+        if (!('contacts' in navigator && 'ContactsManager' in window)) {
+          msgEl.textContent = `이 화면에서는 폰 주소록 열기가 지원되지 않아요. 아래에 '${slot.name}' 번호를 직접 입력해 주세요.`;
+          msgEl.style.display = 'block';
+          document.getElementById('callName').value = slot.name;
+          document.getElementById('callForm').classList.add('open');
+          speak(`${slot.name} 번호를 아래에 직접 입력해 주세요.`);
+          return;
+        }
+        try {
+          const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (!picked || !picked.length) return;
+          const c = picked[0];
+          const rawPhone = (c.tel && c.tel[0] ? String(c.tel[0]).trim() : '');
+          const tel = rawPhone.replace(/[^0-9+*#]/g, '');
+          if (!tel) {
+            msgEl.textContent = '선택한 연락처에 전화번호가 없어요.';
+            msgEl.style.display = 'block';
+            return;
+          }
+          const pickedName = (c.name && c.name[0] ? String(c.name[0]).trim() : '');
+          const map = getPresetMap();
+          map[slot.id] = {
+            name: pickedName && pickedName !== slot.name ? `${slot.name} (${pickedName})` : slot.name,
+            phone: rawPhone,
+            tel
+          };
+          localStorage.setItem('preset_contacts_map', JSON.stringify(map));
+          renderCalls();
+          msgEl.textContent = `${slot.name} 번호(${rawPhone})를 저장했어요.`;
+          msgEl.style.display = 'block';
+          speak(`${slot.name} 번호를 저장했어요.`);
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          msgEl.textContent = '주소록을 열지 못했어요. 크롬에서 열어 주시거나 아래에 직접 입력해 주세요.';
+          msgEl.style.display = 'block';
+        }
+      }
 
       function getCustomContacts() {
         try {
@@ -1779,9 +1835,45 @@
       function renderCalls() {
         const list = document.getElementById('callList');
         const custom = getCustomContacts();
-        const all = [...custom, ...defaultContacts];
+        const presetMap = getPresetMap();
         list.innerHTML = '';
 
+        presetSlots.forEach((slot) => {
+          const saved = presetMap[slot.id];
+          const row = document.createElement('div');
+          row.className = 'call-row';
+
+          if (saved && saved.tel) {
+            const a = document.createElement('a');
+            a.className = 'action-link';
+            a.href = `tel:${saved.tel}`;
+            a.innerHTML = `<div><div>${saved.name}</div><div class="action-sub">${saved.phone}</div></div><span>전화 ▶</span>`;
+            row.appendChild(a);
+
+            const findBtn = document.createElement('button');
+            findBtn.className = 'del-btn';
+            findBtn.type = 'button';
+            findBtn.style.background = 'var(--call-bg)';
+            findBtn.style.color = 'var(--call)';
+            findBtn.textContent = '찾기';
+            findBtn.addEventListener('click', () => pickContactForSlot(slot));
+            row.appendChild(findBtn);
+          } else {
+            const btn = document.createElement('button');
+            btn.className = 'action-link';
+            btn.type = 'button';
+            btn.style.width = '100%';
+            btn.style.textAlign = 'left';
+            btn.style.cursor = 'pointer';
+            btn.innerHTML = `<div><div>${slot.name}</div><div class="action-sub">${slot.hint}</div></div><span style="color: var(--call);">🔍 찾기</span>`;
+            btn.addEventListener('click', () => pickContactForSlot(slot));
+            row.appendChild(btn);
+          }
+
+          list.appendChild(row);
+        });
+
+        const all = [...custom, ...defaultContacts];
         all.forEach((c) => {
           const row = document.createElement('div');
           row.className = 'call-row';
