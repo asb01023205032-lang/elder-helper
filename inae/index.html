@@ -403,6 +403,30 @@
                 <p class="text-sm text-gray-600 leading-relaxed">기독교, 천주교, 불교 및 일반 전통 예법까지 각 종교와 가풍에 맞춘 위패·관보·기도문 등 세심한 의전과 추모 예식을 집례합니다.</p>
             </div>
         </div>
+
+        <!-- 프리미엄 의전 현장 갤러리 -->
+        <div class="grid md:grid-cols-2 gap-6 mt-10">
+            <div class="bg-white rounded-2xl overflow-hidden gold-border-gradient group">
+                <div class="aspect-[16/10] overflow-hidden bg-navy-950">
+                    <img src="ceremony-altar.png" alt="인애라이프 경건한 국화 제단 의전" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-5 sm:p-6">
+                    <span class="text-xs font-bold text-gold-600">DIGNIFIED CEREMONY</span>
+                    <h3 class="font-serif-kr text-lg font-bold text-navy-900 mt-1">고인의 품격을 지키는 정갈한 빈소 의전</h3>
+                    <p class="text-sm text-gray-600 mt-1.5 leading-relaxed">생화 제단과 입관 예식부터 발인까지, 불필요한 강요 없이 가족과 고인의 뜻에 맞춰 단정하게 모십니다.</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl overflow-hidden gold-border-gradient group">
+                <div class="aspect-[16/10] overflow-hidden bg-navy-950">
+                    <img src="director-care.png" alt="인애라이프 전담 장례지도사 1:1 밀착 상담" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-5 sm:p-6">
+                    <span class="text-xs font-bold text-gold-600">1:1 DEDICATED CARE</span>
+                    <h3 class="font-serif-kr text-lg font-bold text-navy-900 mt-1">경황없는 순간, 전담 장례지도사의 1:1 동행</h3>
+                    <p class="text-sm text-gray-600 mt-1.5 leading-relaxed">전화 한 통이면 24시간 출동해 장례식장 안치, 화장 예약, 행정 절차, 투명 정산까지 처음부터 끝까지 곁을 지킵니다.</p>
+                </div>
+            </div>
+        </div>
     </section>
 
     <!-- 2. 실시간 실비 투명 견적 계산기 -->
@@ -990,17 +1014,22 @@
                 <div class="w-10 h-10 rounded-full bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-lg">✓</div>
                 <h3 id="modal-title" class="font-serif-kr text-xl font-bold text-navy-900">접수가 완료되었습니다</h3>
             </div>
-            <div id="modal-body" class="text-sm text-gray-700 bg-ivory-100 p-4 rounded-xl border border-gold-200 whitespace-pre-line leading-relaxed mb-5 max-h-72 overflow-y-auto">
+            <div id="modal-body" class="text-sm text-gray-700 bg-ivory-100 p-4 rounded-xl border border-gold-200 whitespace-pre-line leading-relaxed mb-4 max-h-60 overflow-y-auto">
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" onclick="copyModalSummary()" class="bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold py-3 rounded-xl text-sm transition">
-                    📋 내용 복사하기
-                </button>
-                <button type="button" onclick="closeModal()" class="bg-navy-900 hover:bg-navy-800 text-white font-bold py-3 rounded-xl text-sm transition">
-                    확인 및 닫기
-                </button>
+            <div class="space-y-2.5">
+                <a id="modal-sms-btn" href="sms:01043203390" class="flex items-center justify-center gap-2 w-full bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold py-3.5 rounded-xl text-sm shadow-md transition">
+                    <span>📩 총괄매니저께 문자로 바로 접수 보내기</span>
+                </a>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="copyModalSummary()" class="bg-ivory-100 hover:bg-gold-100 text-navy-900 border border-gold-300 font-bold py-3 rounded-xl text-sm transition">
+                        📋 내용 복사하기
+                    </button>
+                    <button type="button" onclick="closeModal()" class="bg-navy-900 hover:bg-navy-800 text-white font-bold py-3 rounded-xl text-sm transition">
+                        확인 및 닫기
+                    </button>
+                </div>
             </div>
-            <p class="text-center text-xs text-gray-500 mt-4">실제 상담은 총괄매니저(010-4320-3390)로 바로 연락주시면 가장 빠릅니다.</p>
+            <p class="text-center text-xs text-gray-500 mt-3.5">위 문자 버튼을 누르시면 작성하신 내용이 담긴 문자창이 열려 바로 접수됩니다.</p>
         </div>
     </div>
 
@@ -1331,6 +1360,10 @@
         function openModal(title, bodyText) {
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-body').textContent = bodyText;
+            const smsBtn = document.getElementById('modal-sms-btn');
+            if (smsBtn) {
+                smsBtn.href = `sms:01043203390?body=${encodeURIComponent(bodyText)}`;
+            }
             const modal = document.getElementById('custom-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
