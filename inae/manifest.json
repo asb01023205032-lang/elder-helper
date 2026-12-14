@@ -1,0 +1,21 @@
+{
+  "name": "인애라이프 | 100% 후불제 상조",
+  "short_name": "인애라이프",
+  "description": "가입비·월납입금 0원, 100% 후불제 상조 인애라이프 · 실비 투명 견적기 및 모바일 부고장",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf8f5",
+  "theme_color": "#0f2342",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
