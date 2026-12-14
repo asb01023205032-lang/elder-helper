@@ -50,11 +50,19 @@
         }
     </script>
     <style>
+        html, body {
+            overflow-x: hidden !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        * {
+            box-sizing: border-box;
+        }
         html {
-            font-size: 18px;
+            font-size: 17px;
         }
         html.large-font {
-            font-size: 21px;
+            font-size: 20px;
         }
         body {
             font-family: 'Noto Sans KR', sans-serif;
@@ -63,6 +71,8 @@
             font-size: 1rem;
             line-height: 1.65;
             word-break: keep-all;
+            margin: 0;
+            padding: 0;
         }
         .font-serif-kr {
             font-family: 'Noto Serif KR', serif;
@@ -444,14 +454,14 @@
             </div>
 
             <!-- 탭 메뉴 -->
-            <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-navy-900 p-2 rounded-2xl border border-white/10 mb-8" role="tablist">
-                <button type="button" role="tab" aria-selected="true" onclick="switchTab('consult')" id="tab-btn-consult" class="tab-btn py-3.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-gold-500 text-navy-950 shadow transition">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-navy-900 p-2 rounded-2xl border border-white/10 mb-8" role="tablist">
+                <button type="button" role="tab" aria-selected="true" onclick="switchTab('consult')" id="tab-btn-consult" class="tab-btn py-3 px-2 rounded-xl font-bold text-xs sm:text-base bg-gold-500 text-navy-950 shadow transition text-center">
                     1. 장례·웰다잉 상담서
                 </button>
-                <button type="button" role="tab" aria-selected="false" onclick="switchTab('member')" id="tab-btn-member" class="tab-btn py-3.5 px-3 rounded-xl font-bold text-sm sm:text-base text-gray-300 hover:text-white transition">
+                <button type="button" role="tab" aria-selected="false" onclick="switchTab('member')" id="tab-btn-member" class="tab-btn py-3 px-2 rounded-xl font-bold text-xs sm:text-base text-gray-300 hover:text-white transition text-center">
                     2. 무료 회원가입서 (0원)
                 </button>
-                <button type="button" role="tab" aria-selected="false" onclick="switchTab('obituary')" id="tab-btn-obituary" class="tab-btn py-3.5 px-3 rounded-xl font-bold text-sm sm:text-base text-gray-300 hover:text-white transition">
+                <button type="button" role="tab" aria-selected="false" onclick="switchTab('obituary')" id="tab-btn-obituary" class="tab-btn py-3 px-2 rounded-xl font-bold text-xs sm:text-base text-gray-300 hover:text-white transition text-center">
                     3. 모바일 부고장 제작
                 </button>
             </div>
@@ -917,13 +927,13 @@
                         </div>
                         <p class="font-semibold text-navy-900 text-sm sm:text-[15px]">${item.name}</p>
                     </div>
-                    <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
-                        <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white">
+                    <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 flex-wrap">
+                        <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white shrink-0">
                             <button type="button" onclick="changeQty(${index}, -1)" class="w-8 h-8 flex items-center justify-center font-bold text-navy-900 hover:bg-gray-100 active:bg-gray-200" aria-label="수량 감소">−</button>
-                            <span class="w-14 text-center text-sm font-bold text-navy-900">${item.qty}${item.unit}</span>
+                            <span class="w-12 sm:w-14 text-center text-sm font-bold text-navy-900">${item.qty}${item.unit}</span>
                             <button type="button" onclick="changeQty(${index}, 1)" class="w-8 h-8 flex items-center justify-center font-bold text-navy-900 hover:bg-gray-100 active:bg-gray-200" aria-label="수량 증가">+</button>
                         </div>
-                        <div class="w-28 text-right font-bold text-navy-900 text-sm sm:text-base">
+                        <div class="w-24 sm:w-28 text-right font-bold text-navy-900 text-sm sm:text-base shrink-0">
                             ${formatKRW(subTotal)}원
                         </div>
                     </div>
