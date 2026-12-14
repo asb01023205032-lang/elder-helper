@@ -105,44 +105,63 @@
 
     <!-- 상단 고정 내비게이션 -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gold-200 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-2">
-            <a href="#top" class="flex items-center gap-2.5 group min-w-0">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-navy-900 flex items-center justify-center shadow-md group-hover:bg-navy-800 transition shrink-0">
-                    <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <circle cx="15" cy="11" r="4" fill="#d8b467"/>
-                        <path d="M9 21C9 16.5 13 15 17 17.5C20 19.3 23 19 26 17C23 23 16 26 11 24C9.5 23.3 9 22 9 21Z" fill="#ffffff"/>
-                        <path d="M18 29C25 29 31 23 31 15C31 11 28.5 7.5 24 6.5C27.5 9.5 28.5 14 27 18.5C25.5 23 21.5 26.5 16 27.5L18 29Z" fill="#c59b45"/>
-                        <path d="M20 25C20 20 24 16 29 15C28 20 24.5 24 20 25Z" fill="#f3e5c3"/>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-serif-kr text-xl sm:text-2xl font-bold text-navy-900 tracking-tight">인애라이프</span>
-                        <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-gold-100 text-gold-600 font-semibold border border-gold-200">후불제 의전</span>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5">
+            <!-- 1줄: 로고 + 메뉴 + 큰글씨 버튼 -->
+            <div class="flex items-center justify-between gap-2">
+                <a href="#top" class="flex items-center gap-2.5 group min-w-0">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-navy-900 flex items-center justify-center shadow-md group-hover:bg-navy-800 transition shrink-0">
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <circle cx="15" cy="11" r="4" fill="#d8b467"/>
+                            <path d="M9 21C9 16.5 13 15 17 17.5C20 19.3 23 19 26 17C23 23 16 26 11 24C9.5 23.3 9 22 9 21Z" fill="#ffffff"/>
+                            <path d="M18 29C25 29 31 23 31 15C31 11 28.5 7.5 24 6.5C27.5 9.5 28.5 14 27 18.5C25.5 23 21.5 26.5 16 27.5L18 29Z" fill="#c59b45"/>
+                            <path d="M20 25C20 20 24 16 29 15C28 20 24.5 24 20 25Z" fill="#f3e5c3"/>
+                        </svg>
                     </div>
-                    <p class="text-[11px] sm:text-xs text-gray-500 font-medium truncate">사랑과 존엄을 지키는 기업 · 하나님의 기업</p>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-serif-kr text-xl sm:text-2xl font-bold text-navy-900 tracking-tight">인애라이프</span>
+                            <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-gold-100 text-gold-600 font-semibold border border-gold-200">후불제 의전</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-gray-500 font-medium truncate">사랑과 존엄을 지키는 기업 · 하나님의 기업</p>
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-7 text-[15px] font-semibold text-navy-900" aria-label="주요 메뉴">
+                    <a href="#strengths" class="hover:text-gold-600 transition">인애라이프 약속</a>
+                    <a href="#calculator" class="hover:text-gold-600 transition">실비 투명 견적기</a>
+                    <a href="#process" class="hover:text-gold-600 transition">3일장 진행절차</a>
+                    <a href="#consultation" class="hover:text-gold-600 transition">사전상담·무료가입</a>
+                </nav>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="font-toggle-btn" onclick="toggleLargeFont()" class="px-3 py-2 rounded-xl border border-gold-400 bg-gold-100 hover:bg-gold-200 text-navy-900 font-bold text-xs sm:text-sm transition active:scale-95 shadow-sm" aria-label="큰 글씨 전환">
+                        🔍 큰글씨
+                    </button>
+                    <!-- 데스크톱용 긴급전화 -->
+                    <a href="tel:010-4320-3390" class="hidden md:flex items-center gap-2 bg-navy-900 hover:bg-navy-800 text-white px-4 py-2.5 rounded-xl shadow-md transition transform active:scale-95" aria-label="24시간 긴급 장례접수 전화걸기">
+                        <span class="relative flex h-2.5 w-2.5 shrink-0">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gold-400"></span>
+                        </span>
+                        <div class="text-left leading-tight">
+                            <span class="block text-[11px] text-gold-200 font-medium">24시 긴급 장례접수</span>
+                            <span class="block text-sm sm:text-base font-bold tracking-wide">010-4320-3390</span>
+                        </div>
+                    </a>
                 </div>
-            </a>
+            </div>
 
-            <nav class="hidden md:flex items-center gap-7 text-[15px] font-semibold text-navy-900" aria-label="주요 메뉴">
-                <a href="#strengths" class="hover:text-gold-600 transition">인애라이프 약속</a>
-                <a href="#calculator" class="hover:text-gold-600 transition">실비 투명 견적기</a>
-                <a href="#process" class="hover:text-gold-600 transition">3일장 진행절차</a>
-                <a href="#consultation" class="hover:text-gold-600 transition">사전상담·무료가입</a>
-            </nav>
-
-            <button type="button" id="font-toggle-btn" onclick="toggleLargeFont()" class="shrink-0 px-3 py-2 rounded-xl border border-gold-400 bg-gold-100 hover:bg-gold-200 text-navy-900 font-bold text-xs sm:text-sm transition active:scale-95 md:order-2" aria-label="큰 글씨 전환">
-                🔍 큰글씨
-            </button>
-
-            <a href="tel:010-4320-3390" class="w-full md:w-auto flex items-center justify-center gap-2 bg-navy-900 hover:bg-navy-800 text-white px-4 py-2 rounded-xl shadow-md transition transform active:scale-95 md:order-3" aria-label="24시간 긴급 장례접수 전화걸기">
-                <span class="relative flex h-2.5 w-2.5 shrink-0">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gold-400"></span>
-                </span>
-                <span class="text-xs text-gold-200 font-medium">24시 긴급 장례접수</span>
-                <span class="text-sm sm:text-base font-bold tracking-wide">010-4320-3390</span>
-            </a>
+            <!-- 2줄(모바일 전용): 24시 긴급전화 가로 꽉 차게 완전히 아래로 분리 -->
+            <div class="mt-2 block md:hidden">
+                <a href="tel:010-4320-3390" class="w-full flex items-center justify-center gap-2 bg-navy-900 active:bg-navy-800 text-white py-2 px-3 rounded-xl shadow transition" aria-label="24시간 긴급 장례접수 전화걸기">
+                    <span class="relative flex h-2.5 w-2.5 shrink-0">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gold-400"></span>
+                    </span>
+                    <span class="text-xs text-gold-200 font-medium">24시 긴급 장례접수</span>
+                    <span class="text-sm font-bold tracking-wide">010-4320-3390</span>
+                </a>
+            </div>
         </div>
     </header>
 
