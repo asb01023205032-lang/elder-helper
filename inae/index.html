@@ -120,6 +120,86 @@
 </head>
 <body>
 
+    <!-- 단독 모바일 부고장 뷰 (?bugo=... 파라미터 진입 시 표시) -->
+    <div id="bugo-standalone-view" class="hidden min-h-screen bg-ivory-100 py-6 px-3 sm:px-6">
+        <div class="max-w-md mx-auto bg-white rounded-3xl border-2 border-gold-400 shadow-2xl overflow-hidden">
+            <div class="bg-navy-950 text-white text-center py-8 px-5 relative">
+                <button type="button" onclick="toggleLargeFont()" class="absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-gold-200 text-xs font-bold border border-gold-400/40">🔍 큰글씨</button>
+                <p class="text-gold-400 text-xs tracking-[0.25em] mb-1.5">謹 弔</p>
+                <h1 class="font-serif-kr text-2xl sm:text-3xl font-bold">부 고 안 내</h1>
+                <p class="text-xs sm:text-sm text-gray-300 mt-2">삼가 고인의 명복을 빕니다</p>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-5">
+                <div class="text-center border-b border-gold-200 pb-5">
+                    <p class="text-gray-600 text-sm mb-1.5">故 <span id="sb-deceased" class="font-serif-kr text-2xl font-bold text-navy-900"></span> 님 <span id="sb-age" class="text-sm text-gray-500"></span></p>
+                    <p id="sb-status" class="text-sm text-navy-800 font-medium leading-relaxed"></p>
+                </div>
+
+                <div class="space-y-3 text-sm bg-ivory-50 p-4 rounded-2xl border border-gold-200">
+                    <div class="flex justify-between items-start gap-3">
+                        <span class="text-gray-500 font-semibold shrink-0">빈 소</span>
+                        <span id="sb-hall" class="font-bold text-navy-900 text-right"></span>
+                    </div>
+                    <div class="flex justify-between items-start gap-3">
+                        <span class="text-gray-500 font-semibold shrink-0">입 관</span>
+                        <span id="sb-encoffin" class="font-medium text-gray-800 text-right"></span>
+                    </div>
+                    <div class="flex justify-between items-start gap-3">
+                        <span class="text-gray-500 font-semibold shrink-0">발 인</span>
+                        <span id="sb-funeral" class="font-medium text-gray-800 text-right"></span>
+                    </div>
+                    <div class="flex justify-between items-start gap-3">
+                        <span class="text-gray-500 font-semibold shrink-0">장 지</span>
+                        <span id="sb-cemetery" class="font-medium text-gray-800 text-right"></span>
+                    </div>
+                </div>
+
+                <!-- 오시는 길 지도 -->
+                <div class="space-y-2">
+                    <p class="text-xs font-bold text-navy-900">🗺️ 빈소 오시는 길</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a id="sb-kakao-map" href="#" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#FEE500] text-[#191919] font-bold text-xs sm:text-sm shadow-sm">
+                            카카오맵 길찾기
+                        </a>
+                        <a id="sb-naver-map" href="#" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#03C75A] text-white font-bold text-xs sm:text-sm shadow-sm">
+                            네이버지도 길찾기
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 대표 상주 & 계좌 -->
+                <div class="bg-ivory-100 rounded-2xl p-4 border border-gold-200 space-y-3">
+                    <div>
+                        <p class="text-xs font-bold text-navy-900 mb-1">대표 상주 연락처</p>
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="sb-chief" class="text-sm font-semibold text-gray-800"></span>
+                            <a id="sb-chief-tel" href="#" class="shrink-0 px-3 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-bold">📞 전화걸기</a>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-gold-200">
+                        <p class="text-xs font-bold text-navy-900 mb-1">마음 전하실 곳</p>
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="sb-account" class="text-sm font-bold text-navy-900"></span>
+                            <button type="button" onclick="copyStandaloneAccount()" class="shrink-0 px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold">📋 계좌복사</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2">
+                    <button type="button" onclick="shareStandaloneBugo()" class="w-full py-3.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-md transition">
+                        📤 지인에게 부고장 전달하기 (카톡·문자)
+                    </button>
+                </div>
+
+                <div class="text-center pt-3 border-t border-gray-100 space-y-1">
+                    <p class="text-xs text-gray-500">의전 주관: <strong class="text-navy-900">후불제 인애라이프상조</strong></p>
+                    <p class="text-xs"><a href="tel:010-4320-3390" class="text-gold-600 font-bold">24시 장례접수 010-4320-3390</a> · <a href="?" class="text-gray-400 underline ml-1">홈페이지 보기</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 상단 고정 내비게이션 -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gold-200 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5">
@@ -780,10 +860,22 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="mt-4 flex gap-2 max-w-sm mx-auto">
-                            <button type="button" onclick="copyObituaryCardText()" class="w-full bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold py-3 px-4 rounded-xl text-sm shadow transition flex items-center justify-center gap-1.5">
-                                <span>📋 부고장 문자/카톡 복사하기</span>
+                        <div class="mt-4 space-y-2 max-w-sm mx-auto">
+                            <button type="button" onclick="generateBugoLink()" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-bold py-3.5 px-4 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-1.5">
+                                <span>🔗 부고장 전용 링크 만들기 (우리부고 방식)</span>
                             </button>
+                            <button type="button" onclick="copyObituaryCardText()" class="w-full bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold py-3 px-4 rounded-xl text-sm shadow transition flex items-center justify-center gap-1.5">
+                                <span>📋 부고장 문자/카톡 글자 복사하기</span>
+                            </button>
+                            <div id="generated-bugo-box" class="hidden bg-ivory-100 border border-gold-300 rounded-xl p-3 space-y-2 text-xs">
+                                <p class="font-bold text-navy-900">✅ 전용 부고장 링크가 만들어졌어요!</p>
+                                <input type="text" id="generated-bugo-url" readonly class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg text-[11px] text-gray-700">
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <button type="button" onclick="copyGeneratedBugoUrl()" class="py-2 px-2 rounded-lg bg-gold-500 text-navy-950 font-bold">링크 복사</button>
+                                    <button type="button" onclick="shareGeneratedBugoUrl()" class="py-2 px-2 rounded-lg bg-navy-900 text-white font-bold">카톡·문자</button>
+                                    <a id="preview-bugo-link" href="#" target="_blank" rel="noopener" class="py-2 px-2 rounded-lg bg-white border border-navy-900 text-navy-900 font-bold text-center">미리보기</a>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1317,13 +1409,145 @@
             applyFontPref();
         }
 
+        function encodeBugoData(obj) {
+            const json = JSON.stringify(obj);
+            const bytes = new TextEncoder().encode(json);
+            let bin = '';
+            bytes.forEach(b => bin += String.fromCharCode(b));
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeBugoData(str) {
+            const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return JSON.parse(new TextDecoder().decode(bytes));
+        }
+
+        function getBugoPayload() {
+            return {
+                d: (document.getElementById('ob-deceased')?.value || '').trim() || '홍길동',
+                a: (document.getElementById('ob-age')?.value || '').trim(),
+                r: (document.getElementById('ob-religion')?.value || '').trim() || '기독교',
+                h: (document.getElementById('ob-hall')?.value || '').trim() || '광명중앙대병원 장례식장 3호실',
+                e: (document.getElementById('ob-encoffin')?.value || '').trim() || '2026년 12월 15일 오후 2시',
+                f: (document.getElementById('ob-funeral')?.value || '').trim() || '2026년 12월 16일 오전 7시',
+                c1: (document.getElementById('ob-cemetery1')?.value || '').trim() || '서울시립승화원',
+                c2: (document.getElementById('ob-cemetery2')?.value || '').trim(),
+                ch: (document.getElementById('ob-chief')?.value || '').trim() || '아들 홍철수',
+                cp: (document.getElementById('ob-chief-phone')?.value || '').trim() || '010-0000-0000',
+                b: (document.getElementById('ob-bank')?.value || '').trim() || '농협',
+                ac: (document.getElementById('ob-account')?.value || '').trim() || '356-0701-XXXX-XX'
+            };
+        }
+
+        function generateBugoLink() {
+            const payload = getBugoPayload();
+            const encoded = encodeBugoData(payload);
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            const fullUrl = `${baseUrl}?bugo=${encoded}`;
+            const box = document.getElementById('generated-bugo-box');
+            const input = document.getElementById('generated-bugo-url');
+            const prev = document.getElementById('preview-bugo-link');
+            if (box && input && prev) {
+                input.value = fullUrl;
+                prev.href = fullUrl;
+                box.classList.remove('hidden');
+            }
+        }
+
+        function copyGeneratedBugoUrl() {
+            const url = document.getElementById('generated-bugo-url')?.value;
+            if (!url) return;
+            navigator.clipboard.writeText(url).then(() => alert('전용 부고장 링크가 복사되었습니다! 카톡이나 문자에 붙여넣기 하세요.'));
+        }
+
+        function shareGeneratedBugoUrl() {
+            const url = document.getElementById('generated-bugo-url')?.value;
+            if (!url) return;
+            const p = getBugoPayload();
+            if (navigator.share) {
+                navigator.share({
+                    title: `[謹弔] 故 ${p.d} 님 부고 안내`,
+                    text: `故 ${p.d} 님 부고 안내입니다. 아래 링크를 눌러 빈소와 오시는 길을 확인해 주세요.`,
+                    url: url
+                }).catch(() => {});
+            } else {
+                copyGeneratedBugoUrl();
+            }
+        }
+
+        let standaloneAccountText = '';
+        let standaloneDeceased = '';
+
+        function renderStandaloneBugoIfPresent() {
+            const params = new URLSearchParams(window.location.search);
+            const raw = params.get('bugo');
+            if (!raw) return false;
+            try {
+                const p = decodeBugoData(raw);
+                document.querySelectorAll('body > header, body > section, body > footer, body > div.fixed').forEach(el => {
+                    el.classList.add('hidden');
+                });
+                const view = document.getElementById('bugo-standalone-view');
+                if (view) view.classList.remove('hidden');
+
+                standaloneDeceased = p.d || '고인';
+                standaloneAccountText = `${p.b || ''} ${p.ac || ''}`.trim();
+
+                document.getElementById('sb-deceased').textContent = p.d || '';
+                document.getElementById('sb-age').textContent = p.a ? `(향년 ${p.a})` : '';
+                let statusMsg = '께서 별세하셨기에 삼가 알려드립니다.';
+                if (p.r === '기독교') statusMsg = '께서 하나님의 부르심을 받아 소천하셨기에 삼가 알려드립니다.';
+                if (p.r === '천주교') statusMsg = '께서 하느님의 부르심을 받아 선종하셨기에 삼가 알려드립니다.';
+                document.getElementById('sb-status').textContent = statusMsg;
+
+                const hallQuery = (p.h || '').replace(/\d+호실?|\d+호/g, '').trim() || p.h || '장례식장';
+                document.getElementById('sb-hall').textContent = p.h || '';
+                document.getElementById('sb-encoffin').textContent = p.e || '';
+                document.getElementById('sb-funeral').textContent = p.f || '';
+                document.getElementById('sb-cemetery').textContent = p.c2 ? `${p.c1} / ${p.c2}` : (p.c1 || '');
+                document.getElementById('sb-kakao-map').href = `https://map.kakao.com/link/search/${encodeURIComponent(hallQuery)}`;
+                document.getElementById('sb-naver-map').href = `https://map.naver.com/p/search/${encodeURIComponent(hallQuery)}`;
+                document.getElementById('sb-chief').textContent = `${p.ch || ''} (${p.cp || ''})`;
+                document.getElementById('sb-chief-tel').href = `tel:${(p.cp || '').replace(/[^0-9+]/g, '')}`;
+                document.getElementById('sb-account').textContent = standaloneAccountText;
+                document.title = `[謹弔] 故 ${p.d} 님 부고 안내 | 인애라이프상조`;
+                return true;
+            } catch (err) {
+                console.warn('Invalid bugo param:', err);
+                return false;
+            }
+        }
+
+        function copyStandaloneAccount() {
+            if (!standaloneAccountText) return;
+            navigator.clipboard.writeText(standaloneAccountText).then(() => alert('계좌번호가 복사되었습니다: ' + standaloneAccountText));
+        }
+
+        function shareStandaloneBugo() {
+            const url = window.location.href;
+            if (navigator.share) {
+                navigator.share({
+                    title: `[謹弔] 故 ${standaloneDeceased} 님 부고 안내`,
+                    text: `故 ${standaloneDeceased} 님 부고 안내입니다. 아래 링크를 눌러 빈소와 오시는 길을 확인해 주세요.`,
+                    url: url
+                }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(url).then(() => alert('부고장 링크가 복사되었습니다.'));
+            }
+        }
+
         // ==========================================
         // 초기화
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             applyFontPref();
-            applyPreset('standard');   // 표준 프리셋으로 시작 + 버튼 스타일 일치
-            updateObituaryPreview();   // 부고장 미리보기 초기화
+            if (!renderStandaloneBugoIfPresent()) {
+                applyPreset('standard');   // 표준 프리셋으로 시작 + 버튼 스타일 일치
+                updateObituaryPreview();   // 부고장 미리보기 초기화
+            }
         });
     </script>
 </body>
