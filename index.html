@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f7647" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>어르신 도우미</title>
+  <style>
+    :root {
+      --bg: #fffdf7;
+      --surface: #ffffff;
+      --surface-soft: #f5f1e6;
+      --text: #141414;
+      --muted: #4a4a4a;
+      --border: #d8d0be;
+      --med: #0f7647;
+      --med-bg: #e7f6ee;
+      --hosp: #1453a8;
+      --hosp-bg: #eaf1fc;
+      --call: #c2410c;
+      --call-bg: #fff0e8;
+      --warn-bg: #fef3c7;
+      --warn-border: #d97706;
+      --danger: #b91c1c;
+      --shadow: 0 4px 14px rgba(20, 20, 20, 0.08);
+      --scale: 1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121417;
+        --surface: #1c2026;
+        --surface-soft: #262b33;
+        --text: #f7f7f5;
+        --muted: #c4c9d1;
+        --border: #3a414d;
+        --med: #22a066;
+        --med-bg: #122d20;
+        --hosp: #4c8dff;
+        --hosp-bg: #142542;
+        --call: #f97316;
+        --call-bg: #361c0d;
+        --warn-bg: #2c2108;
+        --warn-border: #f59e0b;
+        --danger: #dc2626;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .date-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .date-label {
+      font-size: calc(18px * var(--scale));
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .clock-label {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: calc(30px * var(--scale));
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: calc(16px * var(--scale));
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .pill-btn.active {
+      background: var(--hosp-bg);
+      border-color: var(--hosp);
+    }
+
+    /* Status cards at top of home */
+    .status-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .status-strip {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: calc(18px * var(--scale));
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .weather-strip {
+      background: var(--warn-bg);
+      border: 2px solid var(--warn-border);
+      border-radius: 18px;
+      padding: 13px 16px;
+      font-size: calc(17px * var(--scale));
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .weather-attr {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .weather-attr a {
+      color: inherit;
+    }
+
+    .stamp-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .stamp-dot {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: calc(15px * var(--scale));
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--muted);
+    }
+
+    .stamp-dot.on {
+      background: var(--med);
+      border-color: var(--med);
+      color: #ffffff;
+    }
+
+    /* Main 3 buttons */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .main-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .big-btn {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      min-height: 124px;
+      padding: 22px 20px;
+      border-radius: 24px;
+      border: 3px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.08s ease;
+    }
+
+    .big-btn:active {
+      transform: scale(0.985);
+    }
+
+    .big-btn.med {
+      background: var(--med-bg);
+      border-color: var(--med);
+      color: var(--text);
+    }
+
+    .big-btn.hosp {
+      background: var(--hosp-bg);
+      border-color: var(--hosp);
+      color: var(--text);
+    }
+
+    .big-btn.call {
+      background: var(--call-bg);
+      border-color: var(--call);
+      color: var(--text);
+    }
+
+    .big-btn.cal {
+      background: var(--surface-soft);
+      border-color: #7c3aed;
+      color: var(--text);
+    }
+
+    .voice-call-btn {
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 92px;
+      padding: 18px 20px;
+      border-radius: 22px;
+      border: 3px solid var(--hosp);
+      background: var(--hosp);
+      color: #ffffff;
+      font-size: calc(25px * var(--scale));
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .voice-call-btn.listening {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    .sos-home-btn {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 92px;
+      padding: 18px 20px;
+      border-radius: 22px;
+      border: 3px solid var(--danger);
+      background: var(--danger);
+      color: #ffffff;
+      font-size: calc(26px * var(--scale));
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .sos-home-btn:active {
+      transform: scale(0.985);
+    }
+
+    .cal-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .cal-month {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: calc(26px * var(--scale));
+      font-weight: 700;
+    }
+
+    .cal-lunar {
+      font-size: calc(17px * var(--scale));
+      font-weight: 700;
+      color: #7c3aed;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: calc(15px * var(--scale));
+      font-weight: 800;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-dow.sun { color: var(--danger); }
+    .cal-dow.sat { color: var(--hosp); }
+
+    .cal-cell {
+      padding: 10px 2px;
+      border-radius: 12px;
+      font-size: calc(20px * var(--scale));
+      font-weight: 700;
+      background: var(--surface-soft);
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+    }
+
+    .cal-cell.today {
+      background: #7c3aed;
+      color: #ffffff;
+      font-weight: 900;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .info-card-title {
+      font-size: calc(21px * var(--scale));
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .info-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-size: calc(15px * var(--scale));
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .info-val {
+      font-size: calc(21px * var(--scale));
+      font-weight: 800;
+      word-break: keep-all;
+    }
+
+    .sos-card {
+      background: #fef2f2;
+      border: 3px solid var(--danger);
+      border-radius: 22px;
+      padding: 20px;
+      margin-top: 16px;
+      color: #111827;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sos-card {
+        background: #2b1215;
+        color: #f9fafb;
+      }
+      .cal-lunar {
+        color: #c4b5fd;
+      }
+    }
+
+    .btn-icon {
+      flex: 0 0 auto;
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      color: #ffffff;
+    }
+
+    .med .btn-icon { background: var(--med); }
+    .hosp .btn-icon { background: var(--hosp); }
+    .call .btn-icon { background: var(--call); }
+
+    .btn-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .btn-title {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: calc(30px * var(--scale));
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .btn-sub {
+      font-size: calc(18px * var(--scale));
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    @media (min-width: 720px) {
+      .big-btn {
+        flex-direction: column;
+        align-items: flex-start;
+        min-height: 210px;
+        justify-content: space-between;
+      }
+    }
+
+    /* Sub-screens */
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      justify-content: center;
+      min-height: 64px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: calc(22px * var(--scale));
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: calc(32px * var(--scale));
+      margin: 0;
+    }
+
+    .speak-mini {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: calc(16px * var(--scale));
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Med items + weekly board */
+    .med-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      min-height: 92px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      border: 3px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .med-item.checked {
+      background: var(--med-bg);
+      border-color: var(--med);
+    }
+
+    .med-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .med-time {
+      font-size: calc(24px * var(--scale));
+      font-weight: 800;
+    }
+
+    .med-desc {
+      font-size: calc(17px * var(--scale));
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .med-badge {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: calc(19px * var(--scale));
+      font-weight: 800;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+
+    .med-item.checked .med-badge {
+      background: var(--med);
+      color: #ffffff;
+      border-color: var(--med);
+    }
+
+    .week-card {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .week-title {
+      font-size: calc(19px * var(--scale));
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .day-cell {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .day-cell.today {
+      border-color: var(--med);
+    }
+
+    .day-cell.full {
+      background: var(--med-bg);
+      border-color: var(--med);
+    }
+
+    .day-name {
+      font-size: calc(14px * var(--scale));
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .day-mark {
+      font-size: calc(18px * var(--scale));
+      font-weight: 800;
+    }
+
+    /* Hospital cards */
+    .info-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .info-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .info-card strong {
+      font-size: calc(23px * var(--scale));
+    }
+
+    .info-card .sub-line {
+      font-size: calc(18px * var(--scale));
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .bus-box {
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--hosp-bg);
+      font-size: calc(17px * var(--scale));
+      font-weight: 700;
+    }
+
+    .prep-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .prep-chip {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: calc(16px * var(--scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .prep-chip.done {
+      background: var(--hosp);
+      border-color: var(--hosp);
+      color: #ffffff;
+    }
+
+    /* Call & Links */
+    .call-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .action-link {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 84px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      border: 3px solid var(--call);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: calc(22px * var(--scale));
+      font-weight: 800;
+    }
+
+    .action-link.hosp-link {
+      border-color: var(--hosp);
+      background: var(--hosp);
+      color: #ffffff;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .action-link.emergency {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .action-sub {
+      font-size: calc(17px * var(--scale));
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .del-btn {
+      flex: 0 0 auto;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 0 14px;
+      font-size: calc(16px * var(--scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Caregiver add drawer */
+    .care-toggle {
+      margin-top: 16px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: calc(17px * var(--scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .care-form {
+      display: none;
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .care-form.open {
+      display: flex;
+    }
+
+    .care-form input {
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: calc(18px * var(--scale));
+    }
+
+    .care-save {
+      min-height: 54px;
+      border-radius: 14px;
+      border: none;
+      background: var(--hosp);
+      color: #ffffff;
+      font-size: calc(19px * var(--scale));
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .proto-note {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: calc(15px * var(--scale));
+      text-align: center;
+    }
+
+    /* Big accessible toast banner */
+    .voice-banner {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      width: calc(100% - 32px);
+      max-width: 640px;
+      background: #111827;
+      color: #ffffff;
+      border: 3px solid #f59e0b;
+      border-radius: 20px;
+      padding: 16px 20px;
+      font-size: calc(20px * var(--scale));
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .voice-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .audio-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .audio-row:last-child {
+      border-bottom: none;
+    }
+
+    .audio-label {
+      font-size: calc(17px * var(--scale));
+      font-weight: 700;
+    }
+
+    .audio-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--hosp);
+      color: #ffffff;
+      font-size: calc(15px * var(--scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .file-label input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="date-box">
+      <div class="date-label" id="dateLabel">오늘 날짜</div>
+      <div class="clock-label" id="clockLabel">오후 2:45</div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn active" id="voiceToggle" type="button">🔔 안내음 켜짐</button>
+      <button class="pill-btn" id="sizeToggle" type="button">글자 더 크게</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main id="panel-home" class="panel active">
+    <div class="status-stack">
+      <div class="status-strip" id="homeStatus">
+        <span>오늘 약 <strong>0/3번</strong> 드셨어요</span>
+        <span class="stamp-dots" id="homeDots">
+          <span class="stamp-dot">아침</span>
+          <span class="stamp-dot">점심</span>
+          <span class="stamp-dot">저녁</span>
+        </span>
+      </div>
+
+      <div class="weather-strip">
+        <span id="weatherText">☁️ 지금 3°C (내일 낮 7°C) · 춥고 흐려요, 두꺼운 겉옷 챙기세요</span>
+        <span class="weather-attr"><a href="https://developer.apple.com/weatherkit/data-source-attribution/">Apple Weather</a></span>
+      </div>
+
+      <div class="status-strip" id="nextMeetStrip" style="background: #eef2ff; border-color: #6366f1; color: #1e1b4b; cursor: pointer;" data-open="cal">
+        <span id="nextMeetText">📌 다가오는 모임·약속을 눌러서 확인하세요</span>
+        <span style="font-size: calc(15px * var(--scale)); font-weight: 800; color: #4338ca;">자세히 ▶</span>
+      </div>
+    </div>
+
+    <button class="voice-call-btn" type="button" id="voiceCallHomeBtn">
+      <span>🎙️</span>
+      <span>누르고 말로 시키기 (전화 · 약 · 물 · 달력 · 병원)</span>
+    </button>
+
+    <div class="main-grid">
+      <button class="big-btn med" type="button" data-open="med" aria-label="약 먹기. 아침, 점심, 저녁 약 확인하기">
+        <div class="btn-icon">💊</div>
+        <div class="btn-text">
+          <div class="btn-title">약 먹기</div>
+          <div class="btn-sub" id="medSummary">아침 · 점심 · 저녁 확인</div>
+        </div>
+      </button>
+
+      <button class="big-btn hosp" type="button" data-open="hosp" aria-label="병원 가기. 다가오는 진료 일정과 가는 길 확인">
+        <div class="btn-icon">🏥</div>
+        <div class="btn-text">
+          <div class="btn-title">병원 가기</div>
+          <div class="btn-sub" id="hospSummary">다가오는 진료 일정 확인</div>
+        </div>
+      </button>
+
+      <button class="big-btn call" type="button" data-open="call" aria-label="전화 걸기. 보호자, 복지관, 119 바로 걸기">
+        <div class="btn-icon">📞</div>
+        <div class="btn-text">
+          <div class="btn-title">전화 걸기</div>
+          <div class="btn-sub">보호자 · 복지관 · 119</div>
+        </div>
+      </button>
+
+      <button class="big-btn cal" type="button" data-open="cal" aria-label="큰 달력과 내 정보 수첩 보기">
+        <div class="btn-icon">📅</div>
+        <div class="btn-text">
+          <div class="btn-title">큰 달력 · 내 수첩</div>
+          <div class="btn-sub" id="calSummary">음력 날짜 · 집 주소 · 가족 연락처</div>
+        </div>
+      </button>
+    </div>
+
+    <button class="sos-home-btn" type="button" data-open="sos" aria-label="위급할 때 누르세요. 119와 보호자 바로 연결">
+      <span>🆘</span>
+      <span>위급할 때 누르세요</span>
+    </button>
+
+    <button class="care-toggle" type="button" id="toggleAudioForm">🎙️ 내 목소리 녹음 파일 넣기 (보호자용)</button>
+    <div class="care-form" id="audioForm">
+      <div style="font-size: calc(15px * var(--scale)); color: var(--muted); font-weight: 600;">
+        휴대폰에 녹음한 파일(.mp3, .m4a, .wav)을 고르면 버튼 누를 때 바로 재생돼요.
+      </div>
+      <div class="audio-row">
+        <span class="audio-label">💊 약 먹기 안내</span>
+        <div class="audio-actions">
+          <span class="audio-status" id="status_med">기본 안내음</span>
+          <label class="file-label">파일 선택<input type="file" accept="audio/*" data-audio-slot="med" /></label>
+          <button class="del-btn" type="button" data-audio-clear="med">지우기</button>
+        </div>
+      </div>
+      <div class="audio-row">
+        <span class="audio-label">🏥 병원 가기 안내</span>
+        <div class="audio-actions">
+          <span class="audio-status" id="status_hosp">기본 안내음</span>
+          <label class="file-label">파일 선택<input type="file" accept="audio/*" data-audio-slot="hosp" /></label>
+          <button class="del-btn" type="button" data-audio-clear="hosp">지우기</button>
+        </div>
+      </div>
+      <div class="audio-row">
+        <span class="audio-label">📞 전화 걸기 안내</span>
+        <div class="audio-actions">
+          <span class="audio-status" id="status_call">기본 안내음</span>
+          <label class="file-label">파일 선택<input type="file" accept="audio/*" data-audio-slot="call" /></label>
+          <button class="del-btn" type="button" data-audio-clear="call">지우기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="proto-note">
+      큰 버튼 3개만 눌러 쓰도록 만들었어요 · 휴대폰 '선택하여 말하기(TalkBack)'도 지원해요
+    </div>
+  </main>
+
+  <!-- MED -->
+  <section id="panel-med" class="panel">
+    <button class="back-btn" type="button" data-open="home">← 첫 화면으로</button>
+    <div class="panel-head">
+      <h1 class="panel-title">💊 오늘 약 드셨나요?</h1>
+    </div>
+
+    <div class="list-stack">
+      <button class="med-item" type="button" data-med="morning">
+        <div class="med-info">
+          <span class="med-time">아침 약</span>
+          <span class="med-desc">식사 후 30분 · 오전 8시</span>
+        </div>
+        <span class="med-badge">누르기</span>
+      </button>
+
+      <button class="med-item" type="button" data-med="lunch">
+        <div class="med-info">
+          <span class="med-time">점심 약</span>
+          <span class="med-desc">식사 후 30분 · 낮 12시 30분</span>
+        </div>
+        <span class="med-badge">누르기</span>
+      </button>
+
+      <button class="med-item" type="button" data-med="dinner">
+        <div class="med-info">
+          <span class="med-time">저녁 약</span>
+          <span class="med-desc">식사 후 30분 · 저녁 6시 30분</span>
+        </div>
+        <span class="med-badge">누르기</span>
+      </button>
+    </div>
+
+    <div class="week-card">
+      <div class="week-title">📅 최근 7일 약 도장</div>
+      <div class="week-grid" id="weekGrid"></div>
+    </div>
+  </section>
+
+  <!-- HOSP -->
+  <section id="panel-hosp" class="panel">
+    <button class="back-btn" type="button" data-open="home">← 첫 화면으로</button>
+    <div class="panel-head">
+      <h1 class="panel-title">🏥 다가오는 병원 일정</h1>
+    </div>
+
+    <div class="info-card" style="background: var(--hosp-bg); border-color: var(--hosp); margin-bottom: 14px;">
+      <div class="info-card-title">📷 진료 예약증 사진 찍어 두기</div>
+      <div style="font-size: calc(16px * var(--scale)); color: var(--muted); font-weight: 600; margin-bottom: 10px;">
+        병원에서 받은 다음 예약증이나 약봉지를 찍어 두면 여기에 크게 남아요.
+      </div>
+      <label class="file-label" style="width: 100%; justify-content: center; padding: 14px; font-size: calc(19px * var(--scale)); border-radius: 16px;">
+        📷 예약증 사진 찍기 / 고르기
+        <input type="file" accept="image/*" capture="environment" id="hospPhotoInput" />
+      </label>
+      <div id="hospPhotoWrap" style="display: none; margin-top: 12px;">
+        <img id="hospPhotoImg" alt="저장된 병원 예약증 사진" style="width: 100%; border-radius: 14px; border: 2px solid var(--border); display: block;" />
+        <button class="del-btn" type="button" id="hospPhotoClear" style="margin-top: 8px;">예약증 사진 지우기</button>
+      </div>
+    </div>
+
+    <div class="list-stack" id="hospList"></div>
+
+    <a class="action-link hosp-link" href="prompt:어르신 도우미 화면에서 최신 병원 가는 길과 출발 시간 알려달라고 요청했어요.">
+      오이지에게 최신 가는 길 물어보기
+    </a>
+
+    <button class="care-toggle" type="button" id="toggleHospForm">+ 새 병원 일정 추가하기 (보호자용)</button>
+    <form class="care-form" id="hospForm">
+      <input type="text" id="hospWhen" placeholder="날짜와 시간 (예: 12월 18일 오전 10시)" required />
+      <input type="text" id="hospName" placeholder="병원 이름과 진료과 (예: 관악보건소 내과)" required />
+      <input type="text" id="hospNote" placeholder="준비물이나 메모 (예: 신분증, 처방전)" />
+      <button class="care-save" type="submit">일정 저장하기</button>
+    </form>
+  </section>
+
+  <!-- CALL -->
+  <section id="panel-call" class="panel">
+    <button class="back-btn" type="button" data-open="home">← 첫 화면으로</button>
+    <div class="panel-head">
+      <h1 class="panel-title">📞 누구에게 걸까요?</h1>
+    </div>
+
+    <div class="info-card" style="background: var(--call-bg); border-color: var(--call); margin-bottom: 16px;">
+      <div class="info-card-title">🎙️ 버튼 누르기 힘들 땐 말로 거세요</div>
+      <div style="font-size: calc(18px * var(--scale)); font-weight: 700; line-height: 1.6;">
+        • 삼성 폰: <strong>“하이 빅스비, 큰아들한테 전화해 줘”</strong><br />
+        • 일반 폰: <strong>“오케이 구글, 큰아들한테 전화해 줘”</strong>
+      </div>
+    </div>
+
+    <div class="list-stack" id="callList"></div>
+
+    <button class="care-toggle" type="button" id="toggleCallForm">+ 자주 거는 번호 추가하기 (보호자용)</button>
+    <form class="care-form" id="callForm">
+      <input type="text" id="callName" placeholder="이름 또는 관계 (예: 큰딸, 단골 약국)" required />
+      <input type="tel" id="callPhone" placeholder="전화번호 (예: 010-1234-5678)" required />
+      <button class="care-save" type="submit">전화 버튼 추가하기</button>
+    </form>
+  </section>
+
+  <!-- CAL & NOTE -->
+  <section id="panel-cal" class="panel">
+    <button class="back-btn" type="button" data-open="home">← 첫 화면으로</button>
+    <div class="panel-head">
+      <h1 class="panel-title">📅 큰 달력 · 내 정보 수첩</h1>
+    </div>
+
+    <div class="cal-box">
+      <div class="cal-head">
+        <div class="cal-month" id="calMonthTitle">12월</div>
+        <div class="cal-lunar" id="calLunarText">음력 확인 중</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-title">📌 다가오는 모임 · 약속</div>
+      <div class="list-stack" id="meetList"></div>
+      <button class="care-toggle" type="button" id="toggleMeetForm">+ 새 모임·약속 추가하기 (보호자용)</button>
+      <form class="care-form" id="meetForm">
+        <input type="text" id="meetWhen" placeholder="언제 (예: 내일 오후 2시, 12월 15일 오전 11시)" required />
+        <input type="text" id="meetTitle" placeholder="무슨 모임 (예: 경로당 점심 모임, 동창회)" required />
+        <input type="text" id="meetWhere" placeholder="어디서 · 출발 시간 (예: 동네 경로당 · 1시 30분 출발)" />
+        <button class="care-save" type="submit">약속 저장하기</button>
+      </form>
+      <a class="action-link hosp-link" style="margin-top: 12px;" href="prompt:어르신 도우미에 새 모임이나 약속 일정을 넣어 달라고 요청했어요.">
+        오이지에게 말로 약속 넣어 달라고 하기
+      </a>
+    </div>
+
+    <div class="info-card" id="myInfoCard">
+      <div class="info-card-title">🪪 내 정보 수첩</div>
+      <div class="info-row">
+        <div class="info-label">성함</div>
+        <div class="info-val" id="infoName">-</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">우리 집 주소</div>
+        <div class="info-val" id="infoAddress">-</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">지병 · 드시는 약</div>
+        <div class="info-val" id="infoMedical">-</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">보호자 연락처</div>
+        <div class="info-val" id="infoGuardian">-</div>
+      </div>
+    </div>
+
+    <button class="care-toggle" type="button" id="toggleProfileForm">✏️ 내 정보 수첩 고치기 (보호자용)</button>
+    <form class="care-form" id="profileForm">
+      <input type="text" id="profName" placeholder="어르신 성함 (예: 홍길동)" />
+      <input type="text" id="profAddress" placeholder="집 주소 (예: OO시 OO구 OO동 ...)" />
+      <input type="text" id="profMedical" placeholder="지병·드시는 약 (예: 혈압약, 당뇨약)" />
+      <input type="text" id="profGuardianName" placeholder="보호자 이름·관계 (예: 큰아들 홍길동)" />
+      <input type="tel" id="profGuardianPhone" placeholder="보호자 전화번호 (예: 010-1234-5678)" />
+      <button class="care-save" type="submit">수첩 저장하기</button>
+    </form>
+  </section>
+
+  <!-- SOS -->
+  <section id="panel-sos" class="panel">
+    <button class="back-btn" type="button" data-open="home">← 첫 화면으로</button>
+    <div class="panel-head">
+      <h1 class="panel-title">🆘 위급할 때 누르세요</h1>
+    </div>
+
+    <div class="list-stack">
+      <a class="action-link emergency" href="tel:119">
+        <div>
+          <div>🚨 119 바로 전화하기</div>
+          <div class="action-sub">아프거나 넘어지셨을 때 바로 누르세요</div>
+        </div>
+        <span>긴급 ▶</span>
+      </a>
+
+      <a class="action-link" id="sosGuardianLink" href="tel:129">
+        <div>
+          <div id="sosGuardianTitle">📞 보호자 바로 전화하기</div>
+          <div class="action-sub" id="sosGuardianSub">내 수첩에서 번호를 등록해 주세요</div>
+        </div>
+        <span>전화 ▶</span>
+      </a>
+    </div>
+
+    <div class="sos-card">
+      <div class="info-card-title">🪪 구급대원·주변분께 보여주세요</div>
+      <div class="info-row">
+        <div class="info-label">성함</div>
+        <div class="info-val" id="sosName">-</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">집 주소</div>
+        <div class="info-val" id="sosAddress">-</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">지병 · 드시는 약</div>
+        <div class="info-val" id="sosMedical">-</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">보호자</div>
+        <div class="info-val" id="sosGuardian">-</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="voice-banner" id="voiceBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+      function formatDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      const today = formatDateKey(new Date());
+
+      const LUNAR_DATA = [
+        [2020, 1, 25, 4, 5421],
+        [2021, 2, 12, 0, 1366],
+        [2022, 2, 1, 0, 2741],
+        [2023, 1, 22, 2, 5546],
+        [2024, 2, 10, 0, 1746],
+        [2025, 1, 29, 6, 3749],
+        [2026, 2, 17, 0, 3749],
+        [2027, 2, 7, 0, 3658],
+        [2028, 1, 27, 5, 3222],
+        [2029, 2, 13, 0, 3227],
+        [2030, 2, 3, 0, 1370],
+        [2031, 1, 23, 3, 2773],
+        [2032, 2, 11, 0, 2921],
+        [2033, 1, 31, 11, 5970],
+        [2034, 2, 19, 0, 1874],
+        [2035, 2, 8, 0, 2853],
+        [2036, 1, 28, 6, 5707],
+        [2037, 2, 15, 0, 2635],
+        [2038, 2, 4, 0, 1195],
+        [2039, 1, 24, 5, 1371],
+        [2040, 2, 12, 0, 1389]
+      ];
+
+      function getLunarText(dateObj) {
+        try {
+          const targetUtc = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+          for (let i = LUNAR_DATA.length - 1; i >= 0; i -= 1) {
+            const [ly, sm, sd, leapM, mask] = LUNAR_DATA[i];
+            const startUtc = Date.UTC(ly, sm - 1, sd);
+            if (targetUtc < startUtc) continue;
+            let diff = Math.round((targetUtc - startUtc) / 86400000);
+            let idx = 0;
+            for (let m = 1; m <= 12; m += 1) {
+              const days = (mask & (1 << idx)) ? 30 : 29;
+              if (diff < days) {
+                return `음력 ${m}월 ${diff + 1}일`;
+              }
+              diff -= days;
+              idx += 1;
+              if (m === leapM) {
+                const leapDays = (mask & (1 << idx)) ? 30 : 29;
+                if (diff < leapDays) {
+                  return `음력 윤${m}월 ${diff + 1}일`;
+                }
+                diff -= leapDays;
+                idx += 1;
+              }
+            }
+            break;
+          }
+        } catch (_) {}
+        return '';
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const w = DAYS[now.getDay()];
+        const lunar = getLunarText(now);
+        document.getElementById('dateLabel').textContent = lunar
+          ? `${m}월 ${d}일 ${w}요일 · ${lunar}`
+          : `${m}월 ${d}일 ${w}요일`;
+
+        const h = now.getHours();
+        const min = String(now.getMinutes()).padStart(2, '0');
+        const ampm = h < 12 ? '오전' : '오후';
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        document.getElementById('clockLabel').textContent = `${ampm} ${h12}:${min}`;
+      }
+
+      // Sound & voice banner (SpeechSynthesis + AudioContext chime for standalone browser)
+      const voiceBtn = document.getElementById('voiceToggle');
+      const bannerEl = document.getElementById('voiceBanner');
+      let bannerTimer = null;
+      let audioCtx = null;
+
+      function isVoiceOn() {
+        return localStorage.getItem('voice_on') !== '0';
+      }
+
+      function applyVoiceBtn() {
+        const on = isVoiceOn();
+        voiceBtn.classList.toggle('active', on);
+        voiceBtn.textContent = on ? '🔔 음성안내 켜짐' : '🔇 음성안내 꺼짐';
+      }
+
+      function playChime(kind) {
+        if (!isVoiceOn()) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const notes = kind === 'done' ? [523.25, 659.25, 783.99] : [523.25, 659.25];
+          const now = audioCtx.currentTime;
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, now + i * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.09 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.09);
+            osc.stop(now + i * 0.09 + 0.24);
+          });
+        } catch (_) {}
+      }
+
+      function speak(text, kind) {
+        showBanner(text);
+        if (!isVoiceOn()) return;
+        playChime(kind);
+        if ('speechSynthesis' in window && text) {
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'ko-KR';
+            u.rate = 0.92;
+            window.speechSynthesis.speak(u);
+          } catch (_) {}
+        }
+      }
+
+      function playSlotAudio(slot, fallbackText, kind) {
+        speak(fallbackText, kind);
+      }
+
+      // Voice recognition to dial by voice (Web Speech API)
+      const voiceCallBtn = document.getElementById('voiceCallHomeBtn');
+      if (voiceCallBtn) {
+        voiceCallBtn.addEventListener('click', () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            speak('이 브라우저에서는 말로 전화 걸기가 지원되지 않아요. 크롬에서 https 주소로 열어 주세요.');
+            return;
+          }
+          const rec = new SR();
+          rec.lang = 'ko-KR';
+          rec.interimResults = false;
+          rec.maxAlternatives = 3;
+          voiceCallBtn.classList.add('listening');
+          voiceCallBtn.innerHTML = '<span>🎙️</span><span>듣고 있어요... 말씀하세요</span>';
+          showBanner('예: "약", "물", "달력", "병원", "보호자 전화", "119"');
+
+          rec.onresult = (event) => {
+            const raw = event.results[0][0].transcript || '';
+            const transcript = Array.from(event.results[0]).map((r) => r.transcript).join(' ').replace(/\s+/g, '');
+
+            if (transcript.includes('119') || transcript.includes('구급') || transcript.includes('응급') || transcript.includes('아파') || transcript.includes('살려')) {
+              const btn = document.querySelector('[data-open="sos"]');
+              if (btn) btn.click();
+              speak('위급 도움 화면을 열었어요. 큰 빨간 버튼을 누르면 119에 연결돼요.', 'done');
+              return;
+            }
+            if (transcript.includes('약')) {
+              const btn = document.querySelector('[data-open="med"]');
+              if (btn) btn.click();
+              speak('약 먹기 화면을 열었어요.', 'done');
+              return;
+            }
+            if (transcript.includes('물') || transcript.includes('목말')) {
+              const btn = document.querySelector('[data-open="water"]');
+              if (btn) btn.click();
+              speak('물 마시기 화면을 열었어요.', 'done');
+              return;
+            }
+            if (transcript.includes('달력') || transcript.includes('날짜') || transcript.includes('음력') || transcript.includes('약속') || transcript.includes('며칠') || transcript.includes('몇일')) {
+              const btn = document.querySelector('[data-open="cal"]');
+              if (btn) btn.click();
+              const lunarText = document.getElementById('lunarChip')?.textContent || '';
+              const dateText = document.getElementById('dateLabel')?.textContent || '';
+              speak(`오늘은 ${dateText}, ${lunarText}이에요.`, 'done');
+              return;
+            }
+            if (transcript.includes('병원') || transcript.includes('진료') || transcript.includes('의사')) {
+              const btn = document.querySelector('[data-open="hosp"]');
+              if (btn) btn.click();
+              speak('병원 가기 화면을 열었어요.', 'done');
+              return;
+            }
+
+            const allContacts = [...getCustomContacts(), ...defaultContacts];
+            const found = allContacts.find((c) => {
+              const clean = c.name.replace(/\s+/g, '').replace(/[()]/g, '');
+              return transcript.includes(clean) || clean.split(/님|관/).some((part) => part.length >= 2 && transcript.includes(part));
+            }) || (transcript.includes('보호자') || transcript.includes('아들') || transcript.includes('딸') ? defaultContacts[0] : null);
+
+            if (found) {
+              speak(`${found.name}에게 전화를 연결할게요.`, 'done');
+              setTimeout(() => {
+                window.location.href = `tel:${found.tel}`;
+              }, 600);
+            } else if (transcript.includes('전화')) {
+              const btn = document.querySelector('[data-open="call"]');
+              if (btn) btn.click();
+              speak('전화 걸기 화면을 열었어요. 누르실 분을 골라 주세요.', 'done');
+            } else {
+              speak(`"${raw}" — 약, 물, 달력, 병원, 전화처럼 짧게 말씀해 보세요.`);
+            }
+          };
+          rec.onerror = () => {
+            speak('소리가 잘 안 들렸어요. 크롬 https 주소에서 마이크를 허용해 주세요.');
+          };
+          rec.onend = () => {
+            voiceCallBtn.classList.remove('listening');
+            voiceCallBtn.innerHTML = '<span>🎙️</span><span>누르고 말로 시키기 (전화 · 약 · 물 · 달력 · 병원)</span>';
+          };
+          try {
+            rec.start();
+          } catch (_) {
+            voiceCallBtn.classList.remove('listening');
+            voiceCallBtn.innerHTML = '<span>🎙️</span><span>누르고 말로 전화 걸기</span>';
+          }
+        });
+      }
+
+      function showBanner(text) {
+        if (!text) return;
+        bannerEl.textContent = text;
+        bannerEl.classList.add('show');
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          bannerEl.classList.remove('show');
+        }, 2800);
+      }
+
+      // IndexedDB for custom recorded audio files
+      function openAudioDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open('elder_helper_audio', 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains('clips')) {
+              req.result.createObjectStore('clips');
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveClip(slot, blob, name) {
+        const db = await openAudioDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('clips', 'readwrite');
+          tx.objectStore('clips').put({ blob, name }, slot);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getClip(slot) {
+        try {
+          const db = await openAudioDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction('clips', 'readonly');
+            const req = tx.objectStore('clips').get(slot);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function removeClip(slot) {
+        const db = await openAudioDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction('clips', 'readwrite');
+          tx.objectStore('clips').delete(slot);
+          tx.oncomplete = () => resolve();
+        });
+      }
+
+      async function refreshAudioStatuses() {
+        for (const slot of ['med', 'hosp', 'call']) {
+          const clip = await getClip(slot);
+          if (clip && clip.blob) {
+            if (clipCache[slot] && clipCache[slot].url) {
+              URL.revokeObjectURL(clipCache[slot].url);
+            }
+            clipCache[slot] = { url: URL.createObjectURL(clip.blob), name: clip.name };
+          } else {
+            if (clipCache[slot] && clipCache[slot].url) {
+              URL.revokeObjectURL(clipCache[slot].url);
+            }
+            delete clipCache[slot];
+          }
+          const el = document.getElementById('status_' + slot);
+          if (el) {
+            el.textContent = clip ? `✓ ${clip.name}` : '기본 안내음';
+          }
+        }
+      }
+
+      voiceBtn.addEventListener('click', () => {
+        const next = isVoiceOn() ? '0' : '1';
+        localStorage.setItem('voice_on', next);
+        applyVoiceBtn();
+        if (next === '1') {
+          speak('안내음을 켰습니다.', 'done');
+        } else {
+          showBanner('안내음을 껐습니다.');
+        }
+      });
+
+      document.getElementById('toggleAudioForm').addEventListener('click', () => {
+        document.getElementById('audioForm').classList.toggle('open');
+      });
+
+      document.querySelectorAll('[data-audio-slot]').forEach((input) => {
+        input.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          const slot = input.getAttribute('data-audio-slot');
+          if (!file || !slot) return;
+          await saveClip(slot, file, file.name);
+          await refreshAudioStatuses();
+          playSlotAudio(slot, '녹음 파일을 저장했어요! 지금 들리시나요?', 'done');
+        });
+      });
+
+      document.querySelectorAll('[data-audio-clear]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const slot = btn.getAttribute('data-audio-clear');
+          await removeClip(slot);
+          await refreshAudioStatuses();
+          speak('기본 안내음으로 되돌렸어요.');
+        });
+      });
+
+      function showPanel(name) {
+        document.querySelectorAll('.panel').forEach((el) => {
+          el.classList.toggle('active', el.id === 'panel-' + name);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (name === 'med') playSlotAudio('med', '오늘 약 드셨나요? 드신 시간 버튼을 눌러 주세요.');
+        if (name === 'hosp') playSlotAudio('hosp', '다가오는 병원 일정입니다.');
+        if (name === 'call') playSlotAudio('call', '전화 거실 분을 눌러 주세요.');
+        if (name === 'cal') speak('이번 달 달력과 내 정보 수첩입니다.');
+        if (name === 'sos') speak('위급할 때 119나 보호자 버튼을 누르세요.', 'done');
+      }
+
+      document.querySelectorAll('[data-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          showPanel(btn.getAttribute('data-open'));
+        });
+      });
+
+      // Meds & 7-day history
+      const medSlots = [
+        { key: 'morning', label: '아침' },
+        { key: 'lunch', label: '점심' },
+        { key: 'dinner', label: '저녁' }
+      ];
+
+      function getHistoryMap() {
+        try {
+          return JSON.parse(localStorage.getItem('med_history') || '{}');
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function renderWeekGrid() {
+        const grid = document.getElementById('weekGrid');
+        const history = getHistoryMap();
+        grid.innerHTML = '';
+
+        for (let i = 6; i >= 0; i -= 1) {
+          const dt = new Date();
+          dt.setDate(dt.getDate() - i);
+          const key = formatDateKey(dt);
+          const cnt = typeof history[key] === 'number' ? history[key] : 0;
+
+          const cell = document.createElement('div');
+          cell.className = 'day-cell' + (key === today ? ' today' : '') + (cnt >= 3 ? ' full' : '');
+          const mark = cnt >= 3 ? '⭐' : cnt > 0 ? `${cnt}/3` : '·';
+          cell.innerHTML = `<span class="day-name">${DAYS[dt.getDay()]}</span><span class="day-mark">${mark}</span>`;
+          grid.appendChild(cell);
+        }
+      }
+
+      function refreshMeds() {
+        let count = 0;
+        const dots = document.getElementById('homeDots');
+        dots.innerHTML = '';
+
+        medSlots.forEach((slot) => {
+          const done = localStorage.getItem('med_' + slot.key) === today;
+          if (done) count += 1;
+
+          const btn = document.querySelector(`[data-med="${slot.key}"]`);
+          if (btn) {
+            btn.classList.toggle('checked', done);
+            btn.querySelector('.med-badge').textContent = done ? '먹었어요 ✓' : '누르기';
+          }
+
+          const dot = document.createElement('span');
+          dot.className = 'stamp-dot' + (done ? ' on' : '');
+          dot.textContent = slot.label + (done ? ' ✓' : '');
+          dots.appendChild(dot);
+        });
+
+        const statusTextEl = document.querySelector('#homeStatus > span:first-child');
+        if (statusTextEl) {
+          statusTextEl.innerHTML = `오늘 약 <strong>${count}/3번</strong> 드셨어요`;
+        }
+
+        document.getElementById('medSummary').textContent =
+          count === 3 ? '오늘 약을 모두 드셨어요!' : `오늘 ${count}번 확인됨 · 눌러서 체크`;
+
+        const history = getHistoryMap();
+        history[today] = count;
+        localStorage.setItem('med_history', JSON.stringify(history));
+        renderWeekGrid();
+      }
+
+      document.querySelectorAll('[data-med]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slot = btn.getAttribute('data-med');
+          const key = 'med_' + slot;
+          const wasDone = localStorage.getItem(key) === today;
+          const label = slot === 'morning' ? '아침 약' : slot === 'lunch' ? '점심 약' : '저녁 약';
+          if (wasDone) {
+            localStorage.removeItem(key);
+            speak(`${label} 체크를 취소했어요.`);
+          } else {
+            localStorage.setItem(key, today);
+            speak(`${label} 잘 드셨어요!`, 'done');
+          }
+          refreshMeds();
+        });
+      });
+
+      // Hospital schedules + checklist
+      const defaultHosps = [
+        {
+          id: 'h1',
+          when: '예시 · 다음 진료 일정',
+          name: '동네 내과의원 (보호자가 입력해 주세요)',
+          bus: '🚌 아래 + 버튼을 눌러 병원과 출발 시간을 적어 주세요',
+          preps: ['신분증', '처방전']
+        }
+      ];
+
+      function getCustomHosps() {
+        try {
+          return JSON.parse(localStorage.getItem('custom_hosps') || '[]');
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function renderHosps() {
+        const list = document.getElementById('hospList');
+        const all = [...defaultHosps, ...getCustomHosps()];
+        list.innerHTML = '';
+
+        all.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'info-card';
+
+          const top = document.createElement('div');
+          top.className = 'info-top';
+          const titleEl = document.createElement('strong');
+          titleEl.textContent = item.when;
+          top.appendChild(titleEl);
+
+          if (idx >= defaultHosps.length) {
+            const del = document.createElement('button');
+            del.className = 'del-btn';
+            del.type = 'button';
+            del.textContent = '삭제';
+            del.addEventListener('click', () => {
+              const cur = getCustomHosps().filter((x) => x.id !== item.id);
+              localStorage.setItem('custom_hosps', JSON.stringify(cur));
+              renderHosps();
+            });
+            top.appendChild(del);
+          }
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'sub-line';
+          nameEl.textContent = item.name;
+
+          card.appendChild(top);
+          card.appendChild(nameEl);
+
+          if (item.bus) {
+            const busEl = document.createElement('div');
+            busEl.className = 'bus-box';
+            busEl.textContent = item.bus;
+            card.appendChild(busEl);
+          }
+
+          if (item.preps && item.preps.length > 0) {
+            const prepRow = document.createElement('div');
+            prepRow.className = 'prep-row';
+            item.preps.forEach((p, pIdx) => {
+              const prepKey = `prep_${item.id}_${pIdx}`;
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'prep-chip' + (localStorage.getItem(prepKey) === '1' ? ' done' : '');
+              chip.textContent = (localStorage.getItem(prepKey) === '1' ? '✓ ' : '') + p;
+              chip.addEventListener('click', () => {
+                const next = localStorage.getItem(prepKey) === '1' ? '0' : '1';
+                localStorage.setItem(prepKey, next);
+                renderHosps();
+                speak(next === '1' ? `${p} 챙기셨군요.` : `${p} 체크를 풀었어요.`);
+              });
+              prepRow.appendChild(chip);
+            });
+            card.appendChild(prepRow);
+          }
+
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('toggleHospForm').addEventListener('click', () => {
+        document.getElementById('hospForm').classList.toggle('open');
+      });
+
+      document.getElementById('hospForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const when = document.getElementById('hospWhen').value.trim();
+        const name = document.getElementById('hospName').value.trim();
+        const note = document.getElementById('hospNote').value.trim();
+        if (!when || !name) return;
+
+        const cur = getCustomHosps();
+        cur.push({
+          id: 'ch_' + Date.now(),
+          when,
+          name,
+          bus: note ? `📝 ${note}` : '',
+          preps: ['신분증']
+        });
+        localStorage.setItem('custom_hosps', JSON.stringify(cur));
+        e.target.reset();
+        document.getElementById('hospForm').classList.remove('open');
+        renderHosps();
+        speak('새 병원 일정을 저장했어요.');
+      });
+
+      // Call contacts
+      const defaultContacts = [
+        { id: 'c1', name: '보건복지상담센터 (노인돌봄·긴급지원)', phone: '129', tel: '129', emergency: false },
+        { id: 'c2', name: '응급 구조 119', phone: '위급할 때 바로 누르세요', tel: '119', emergency: true }
+      ];
+
+      function getCustomContacts() {
+        try {
+          return JSON.parse(localStorage.getItem('custom_contacts') || '[]');
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function renderCalls() {
+        const list = document.getElementById('callList');
+        const custom = getCustomContacts();
+        const all = [...custom, ...defaultContacts];
+        list.innerHTML = '';
+
+        all.forEach((c) => {
+          const row = document.createElement('div');
+          row.className = 'call-row';
+
+          const a = document.createElement('a');
+          a.className = 'action-link' + (c.emergency ? ' emergency' : '');
+          a.href = `tel:${c.tel}`;
+          a.innerHTML = `<div><div>${c.name}</div><div class="action-sub">${c.phone}</div></div><span>${c.emergency ? '긴급 ▶' : '전화 ▶'}</span>`;
+          row.appendChild(a);
+
+          if (!c.emergency && custom.some((x) => x.id === c.id)) {
+            const del = document.createElement('button');
+            del.className = 'del-btn';
+            del.type = 'button';
+            del.textContent = '삭제';
+            del.addEventListener('click', () => {
+              const next = getCustomContacts().filter((x) => x.id !== c.id);
+              localStorage.setItem('custom_contacts', JSON.stringify(next));
+              renderCalls();
+            });
+            row.appendChild(del);
+          }
+
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById('toggleCallForm').addEventListener('click', () => {
+        document.getElementById('callForm').classList.toggle('open');
+      });
+
+      document.getElementById('callForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('callName').value.trim();
+        const rawPhone = document.getElementById('callPhone').value.trim();
+        const tel = rawPhone.replace(/[^0-9+*#]/g, '');
+        if (!name || !tel) return;
+
+        const cur = getCustomContacts();
+        cur.push({ id: 'cc_' + Date.now(), name, phone: rawPhone, tel, emergency: false });
+        localStorage.setItem('custom_contacts', JSON.stringify(cur));
+        e.target.reset();
+        document.getElementById('callForm').classList.remove('open');
+        renderCalls();
+        speak(`${name} 전화 버튼을 추가했어요.`);
+      });
+
+      // Font size toggle
+      const sizeBtn = document.getElementById('sizeToggle');
+      function applyScale() {
+        const big = localStorage.getItem('font_big') === '1';
+        document.documentElement.style.setProperty('--scale', big ? '1.22' : '1');
+        sizeBtn.textContent = big ? '기본 글자 크기' : '글자 더 크게';
+      }
+      sizeBtn.addEventListener('click', () => {
+        const big = localStorage.getItem('font_big') === '1';
+        localStorage.setItem('font_big', big ? '0' : '1');
+        applyScale();
+      });
+
+      function applyWeatherBanner() {
+        const saved = localStorage.getItem('weather_banner_text');
+        if (saved) {
+          document.getElementById('weatherText').textContent = saved;
+        }
+      }
+
+      function renderCalendar() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const todayDate = now.getDate();
+        document.getElementById('calMonthTitle').textContent = `${y}년 ${m + 1}월`;
+        const lunar = getLunarText(now);
+        document.getElementById('calLunarText').textContent = lunar ? `오늘 ${lunar}` : '';
+        if (lunar) {
+          document.getElementById('calSummary').textContent = `오늘 ${lunar} · 집 주소 · 가족 연락처`;
+        }
+
+        const grid = document.getElementById('calGrid');
+        grid.innerHTML = '';
+        DAYS.forEach((d, idx) => {
+          const el = document.createElement('div');
+          el.className = 'cal-dow' + (idx === 0 ? ' sun' : idx === 6 ? ' sat' : '');
+          el.textContent = d;
+          grid.appendChild(el);
+        });
+
+        const firstDay = new Date(y, m, 1).getDay();
+        const lastDate = new Date(y, m + 1, 0).getDate();
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'cal-cell empty';
+          grid.appendChild(empty);
+        }
+        for (let d = 1; d <= lastDate; d++) {
+          const cell = document.createElement('div');
+          cell.className = 'cal-cell' + (d === todayDate ? ' today' : '');
+          cell.textContent = String(d);
+          grid.appendChild(cell);
+        }
+      }
+
+      function getProfile() {
+        const fallback = {
+          name: '보호자가 입력해 주세요',
+          address: '집 주소를 입력해 주세요',
+          medical: '드시는 약·지병을 적어 주세요',
+          guardianName: '보호자',
+          guardianPhone: '129'
+        };
+        try {
+          const raw = localStorage.getItem('elder_profile');
+          if (!raw) return fallback;
+          return { ...fallback, ...JSON.parse(raw) };
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function renderProfile() {
+        const p = getProfile();
+        document.getElementById('infoName').textContent = p.name;
+        document.getElementById('infoAddress').textContent = p.address;
+        document.getElementById('infoMedical').textContent = p.medical;
+        document.getElementById('infoGuardian').textContent = p.guardianPhone === '129'
+          ? '보호자 연락처를 입력해 주세요'
+          : `${p.guardianName} · ${p.guardianPhone}`;
+
+        document.getElementById('sosName').textContent = p.name;
+        document.getElementById('sosAddress').textContent = p.address;
+        document.getElementById('sosMedical').textContent = p.medical;
+        document.getElementById('sosGuardian').textContent = p.guardianPhone === '129'
+          ? '보호자 연락처를 입력해 주세요'
+          : `${p.guardianName} · ${p.guardianPhone}`;
+
+        const tel = (p.guardianPhone || '129').replace(/[^0-9+*#]/g, '');
+        document.getElementById('sosGuardianLink').href = `tel:${tel}`;
+        document.getElementById('sosGuardianTitle').textContent = p.guardianPhone === '129'
+          ? '📞 보건복지상담센터 (129)'
+          : `📞 ${p.guardianName} 전화하기`;
+        document.getElementById('sosGuardianSub').textContent = p.guardianPhone === '129'
+          ? '내 수첩에서 보호자 번호를 입력해 주세요'
+          : p.guardianPhone;
+
+        document.getElementById('profName').value = p.name.includes('입력해') ? '' : p.name;
+        document.getElementById('profAddress').value = p.address.includes('입력해') ? '' : p.address;
+        document.getElementById('profMedical').value = p.medical.includes('적어') ? '' : p.medical;
+        document.getElementById('profGuardianName').value = p.guardianName === '보호자' ? '' : p.guardianName;
+        document.getElementById('profGuardianPhone').value = p.guardianPhone === '129' ? '' : p.guardianPhone;
+      }
+
+      document.getElementById('toggleProfileForm').addEventListener('click', () => {
+        document.getElementById('profileForm').classList.toggle('open');
+      });
+
+      document.getElementById('profileForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const next = {
+          name: document.getElementById('profName').value.trim() || '보호자가 입력해 주세요',
+          address: document.getElementById('profAddress').value.trim() || '집 주소를 입력해 주세요',
+          medical: document.getElementById('profMedical').value.trim() || '드시는 약·지병을 적어 주세요',
+          guardianName: document.getElementById('profGuardianName').value.trim() || '보호자',
+          guardianPhone: document.getElementById('profGuardianPhone').value.trim() || '129'
+        };
+        localStorage.setItem('elder_profile', JSON.stringify(next));
+        document.getElementById('profileForm').classList.remove('open');
+        renderProfile();
+        speak('내 정보 수첩을 저장했어요.', 'done');
+      });
+
+      // Meetings / appointments
+      const defaultMeets = [
+        { id: 'm1', when: '예시 · 매주 수요일 낮 12시', title: '동네 경로당 점심 모임', where: '11시 30분 출발 (보호자가 수정해 주세요)' }
+      ];
+
+      function getCustomMeets() {
+        try {
+          return JSON.parse(localStorage.getItem('custom_meets') || '[]');
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function renderMeets() {
+        const list = document.getElementById('meetList');
+        const custom = getCustomMeets();
+        const all = custom.length > 0 ? custom : defaultMeets;
+        list.innerHTML = '';
+
+        const first = all[0];
+        const stripText = document.getElementById('nextMeetText');
+        if (first && stripText) {
+          stripText.innerHTML = `📌 <strong>${first.when}</strong> · ${first.title}${first.where ? ' (' + first.where + ')' : ''}`;
+        }
+
+        all.forEach((m) => {
+          const card = document.createElement('div');
+          card.className = 'hosp-card';
+          card.style.marginBottom = '10px';
+          card.innerHTML = `
+            <div class="hosp-when">${m.when}</div>
+            <div class="hosp-name">${m.title}</div>
+            ${m.where ? `<div class="hosp-bus">📍 ${m.where}</div>` : ''}
+          `;
+          if (custom.some((x) => x.id === m.id)) {
+            const del = document.createElement('button');
+            del.className = 'del-btn';
+            del.type = 'button';
+            del.style.marginTop = '8px';
+            del.textContent = '이 약속 지우기';
+            del.addEventListener('click', () => {
+              const next = getCustomMeets().filter((x) => x.id !== m.id);
+              localStorage.setItem('custom_meets', JSON.stringify(next));
+              renderMeets();
+            });
+            card.appendChild(del);
+          }
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('toggleMeetForm').addEventListener('click', () => {
+        document.getElementById('meetForm').classList.toggle('open');
+      });
+
+      document.getElementById('meetForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const when = document.getElementById('meetWhen').value.trim();
+        const title = document.getElementById('meetTitle').value.trim();
+        const where = document.getElementById('meetWhere').value.trim();
+        if (!when || !title) return;
+
+        const cur = getCustomMeets();
+        cur.unshift({ id: 'cm_' + Date.now(), when, title, where });
+        localStorage.setItem('custom_meets', JSON.stringify(cur));
+        e.target.reset();
+        document.getElementById('meetForm').classList.remove('open');
+        renderMeets();
+        speak(`${title} 약속을 저장했어요.`, 'done');
+      });
+
+      // Hospital ticket photo (stored resized in localStorage)
+      function renderHospPhoto() {
+        const dataUrl = localStorage.getItem('hosp_ticket_photo');
+        const wrap = document.getElementById('hospPhotoWrap');
+        const img = document.getElementById('hospPhotoImg');
+        if (dataUrl && wrap && img) {
+          img.src = dataUrl;
+          wrap.style.display = 'block';
+        } else if (wrap) {
+          wrap.style.display = 'none';
+        }
+      }
+
+      const hospPhotoInput = document.getElementById('hospPhotoInput');
+      if (hospPhotoInput) {
+        hospPhotoInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 900;
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              try {
+                const compressed = canvas.toDataURL('image/jpeg', 0.72);
+                localStorage.setItem('hosp_ticket_photo', compressed);
+                renderHospPhoto();
+                speak('예약증 사진을 저장했어요.', 'done');
+              } catch (_) {
+                speak('사진 용량이 커서 저장하지 못했어요.');
+              }
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      const hospPhotoClear = document.getElementById('hospPhotoClear');
+      if (hospPhotoClear) {
+        hospPhotoClear.addEventListener('click', () => {
+          localStorage.removeItem('hosp_ticket_photo');
+          renderHospPhoto();
+          speak('예약증 사진을 지웠어요.');
+        });
+      }
+
+      updateClock();
+      setInterval(updateClock, 15000);
+      applyVoiceBtn();
+      applyScale();
+      applyWeatherBanner();
+      refreshMeds();
+      renderHosps();
+      renderHospPhoto();
+      renderCalls();
+      renderCalendar();
+      renderProfile();
+      renderMeets();
+      refreshAudioStatuses();
+    })();
+  </script>
+</body>
+</html>
