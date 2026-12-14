@@ -50,11 +50,17 @@
         }
     </script>
     <style>
+        html {
+            font-size: 18px;
+        }
+        html.large-font {
+            font-size: 21px;
+        }
         body {
             font-family: 'Noto Sans KR', sans-serif;
             background-color: #faf8f5;
             color: #1f2937;
-            font-size: 16px;
+            font-size: 1rem;
             line-height: 1.65;
             word-break: keep-all;
         }
@@ -125,16 +131,21 @@
                 <a href="#consultation" class="hover:text-gold-600 transition">사전상담·무료가입</a>
             </nav>
 
-            <a href="tel:010-4320-3390" class="flex items-center gap-2 bg-navy-900 hover:bg-navy-800 text-white px-4 py-2.5 rounded-xl shadow-md transition transform active:scale-95" aria-label="24시간 긴급 장례접수 전화걸기">
-                <span class="relative flex h-2.5 w-2.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gold-400"></span>
-                </span>
-                <div class="text-left leading-tight">
-                    <span class="block text-[11px] text-gold-200 font-medium">24시 긴급 장례접수</span>
-                    <span class="block text-sm sm:text-base font-bold tracking-wide">010-4320-3390</span>
-                </div>
-            </a>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="font-toggle-btn" onclick="toggleLargeFont()" class="px-2.5 py-2 rounded-xl border border-gold-400 bg-gold-100 hover:bg-gold-200 text-navy-900 font-bold text-xs sm:text-sm transition active:scale-95" aria-label="큰 글씨 전환">
+                    🔍 큰글씨
+                </button>
+                <a href="tel:010-4320-3390" class="flex items-center gap-2 bg-navy-900 hover:bg-navy-800 text-white px-3 sm:px-4 py-2.5 rounded-xl shadow-md transition transform active:scale-95" aria-label="24시간 긴급 장례접수 전화걸기">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gold-400"></span>
+                    </span>
+                    <div class="text-left leading-tight">
+                        <span class="block text-[11px] text-gold-200 font-medium">24시 긴급 장례접수</span>
+                        <span class="block text-sm sm:text-base font-bold tracking-wide">010-4320-3390</span>
+                    </div>
+                </a>
+            </div>
         </div>
     </header>
 
@@ -1241,10 +1252,30 @@
             }
         }
 
+        function applyFontPref() {
+            const isLarge = localStorage.getItem('inae_large_font') === '1';
+            document.documentElement.classList.toggle('large-font', isLarge);
+            const btn = document.getElementById('font-toggle-btn');
+            if (btn) {
+                btn.textContent = isLarge ? '🔍 보통글씨' : '🔍 큰글씨';
+                btn.classList.toggle('bg-navy-900', isLarge);
+                btn.classList.toggle('text-white', isLarge);
+                btn.classList.toggle('bg-gold-100', !isLarge);
+                btn.classList.toggle('text-navy-900', !isLarge);
+            }
+        }
+
+        function toggleLargeFont() {
+            const next = localStorage.getItem('inae_large_font') !== '1';
+            localStorage.setItem('inae_large_font', next ? '1' : '0');
+            applyFontPref();
+        }
+
         // ==========================================
         // 초기화
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
+            applyFontPref();
             applyPreset('standard');   // 표준 프리셋으로 시작 + 버튼 스타일 일치
             updateObituaryPreview();   // 부고장 미리보기 초기화
         });
