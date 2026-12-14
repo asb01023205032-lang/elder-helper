@@ -1078,7 +1078,12 @@
 
     <div class="list-stack" id="callList"></div>
 
-    <button class="care-toggle" type="button" id="toggleCallForm">+ 자주 거는 번호 추가하기 (보호자용)</button>
+    <button class="care-toggle" type="button" id="pickPhoneContactsBtn" style="background: var(--call-bg); border-color: var(--call); color: var(--call); margin-bottom: 10px;">
+      📱 폰 주소록에서 골라 넣기 (타자 없이 바로 추가)
+    </button>
+    <div id="contactPickMsg" style="display:none; font-size: calc(15px * var(--scale)); font-weight: 700; color: var(--muted); margin: -4px 0 12px 4px;"></div>
+
+    <button class="care-toggle" type="button" id="toggleCallForm">+ 직접 번호 쳐서 추가하기 (보호자용)</button>
     <form class="care-form" id="callForm">
       <input type="text" id="callName" placeholder="이름 또는 관계 (예: 큰딸, 단골 약국)" required />
       <input type="tel" id="callPhone" placeholder="전화번호 (예: 010-1234-5678)" required />
@@ -1803,6 +1808,47 @@
           list.appendChild(row);
         });
       }
+
+      document.getElementById('pickPhoneContactsBtn').addEventListener('click', async () => {
+        const msgEl = document.getElementById('contactPickMsg');
+        msgEl.style.display = 'none';
+        if (!('contacts' in navigator && 'ContactsManager' in window)) {
+          msgEl.textContent = '이 화면에서는 폰 주소록 열기가 지원되지 않아요. 아래에서 직접 입력해 주세요. (안드로이드 크롬·삼성 인터넷 지원)';
+          msgEl.style.display = 'block';
+          document.getElementById('callForm').classList.add('open');
+          speak('이 기기에서는 아래에 번호를 직접 입력해 주세요.');
+          return;
+        }
+        try {
+          const picked = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+          if (!picked || !picked.length) return;
+          const cur = getCustomContacts();
+          let added = 0;
+          picked.forEach((c) => {
+            const name = (c.name && c.name[0] ? String(c.name[0]).trim() : '') || '이름 없음';
+            const rawPhone = (c.tel && c.tel[0] ? String(c.tel[0]).trim() : '');
+            const tel = rawPhone.replace(/[^0-9+*#]/g, '');
+            if (!tel) return;
+            if (cur.some((x) => x.tel === tel)) return;
+            cur.push({ id: 'cc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name, phone: rawPhone, tel, emergency: false });
+            added += 1;
+          });
+          if (added > 0) {
+            localStorage.setItem('custom_contacts', JSON.stringify(cur));
+            renderCalls();
+            msgEl.textContent = `주소록에서 ${added}명의 연락처를 가져왔어요.`;
+            msgEl.style.display = 'block';
+            speak(`주소록에서 ${added}명 연락처를 가져왔어요.`);
+          } else {
+            msgEl.textContent = '이미 등록된 번호이거나 전화번호가 없는 연락처예요.';
+            msgEl.style.display = 'block';
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          msgEl.textContent = '주소록을 열지 못했어요. 크롬에서 열어 주시거나 아래에 직접 입력해 주세요.';
+          msgEl.style.display = 'block';
+        }
+      });
 
       document.getElementById('toggleCallForm').addEventListener('click', () => {
         document.getElementById('callForm').classList.toggle('open');
